@@ -1,0 +1,367 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI 자비스</title><style>
+:root{--bg:#F2F4F6;--surface:#FFFFFF;--surface-2:#F7F8FA;--ink:#191F28;--ink-dim:#6B7684;--border:#E5E8EB;--blue:#3182F6;--blue-strong:#1B64DA;--blue-soft:#EAF2FE;--mint:#0EA372;--mint-strong:#0B8C61;--mint-soft:#E1F7EE;--violet:#7C3AED;--violet-strong:#6425C4;--violet-soft:#F1EAFE;--amber:#B7791F;--amber-strong:#8A5A10;--amber-soft:#FFF6E5;--code-ink:#191F28;--shadow-sm:0 1px 2px rgba(15,23,32,.04);--shadow-md:0 8px 24px rgba(15,23,32,.07);}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Apple SD Gothic Neo","Pretendard",-apple-system,BlinkMacSystemFont,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;}
+.wrap *{box-sizing:border-box;}
+.wrap h1,.wrap h2,.wrap h3,.wrap h4{text-wrap:balance;letter-spacing:-.02em;}
+.wrap code,.wrap pre{font-family:"IBM Plex Mono","D2Coding",monospace;letter-spacing:0;}
+.wrap a{color:var(--blue);}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px 100px;}
+.hero{padding:60px 0 36px;}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:8px 16px;border-radius:999px;margin-bottom:24px;}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--mint);}
+h1.title{font-size:clamp(28px,4.6vw,42px);line-height:1.32;margin:0;font-weight:800;word-break:keep-all;}
+.lede{font-size:16px;color:var(--ink-dim);max-width:60ch;margin:16px 0 0;word-break:keep-all;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;}
+.chip{font-size:12.5px;font-weight:700;color:var(--ink-dim);background:var(--surface-2);padding:7px 14px;border-radius:999px;}
+.card{background:var(--surface);box-shadow:var(--shadow-md);border-radius:24px;padding:28px;margin:16px 0;}
+.card-head{display:flex;align-items:baseline;gap:10px;margin-bottom:18px;}
+.card-head .kicker{font-size:11px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:4px 10px;border-radius:999px;text-transform:uppercase;}
+.card-head h2{font-size:19px;margin:0;font-weight:800;}
+.order-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;}
+.order-list li{display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--border);}
+.order-list li[data-jump]{cursor:pointer;transition:background .15s;border-radius:12px;}
+.order-list li[data-jump]:hover{background:var(--surface-2);}
+.order-list li:first-child{border-top:none;}
+.order-num{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;}
+.order-list li.co .order-num{color:var(--blue-strong);background:var(--blue-soft);}
+.order-list li.sk .order-num{color:var(--mint-strong);background:var(--mint-soft);}
+.order-list li.mx .order-num{color:var(--violet-strong);background:var(--violet-soft);}
+.order-list li.am .order-num{color:var(--amber-strong);background:var(--amber-soft);}
+.order-title{font-weight:700;font-size:15px;word-break:keep-all;}
+.order-sub{font-size:12.5px;color:var(--ink-dim);margin-top:2px;word-break:keep-all;}
+.order-tag{font-size:11px;font-weight:800;padding:5px 12px;border-radius:999px;white-space:nowrap;}
+.order-tag.co{background:var(--blue-soft);color:var(--blue-strong);}
+.order-tag.sk{background:var(--mint-soft);color:var(--mint-strong);}
+.order-tag.mx{background:var(--violet-soft);color:var(--violet-strong);}
+.order-tag.am{background:var(--amber-soft);color:var(--amber-strong);}
+.intro,.doc{margin-top:16px;}
+.intro>:first-child,.doc>:first-child{margin-top:0;}
+.practice{border-radius:24px;overflow:hidden;margin:22px 0;background:var(--surface);box-shadow:var(--shadow-md);}
+.practice-head{padding:22px 24px 20px;background:var(--surface-2);}
+.practice.co .practice-head{background:var(--blue-soft);}
+.practice.sk .practice-head{background:var(--mint-soft);}
+.practice.mx .practice-head{background:var(--violet-soft);}
+.practice.am .practice-head{background:var(--amber-soft);}
+.practice-head h3{font-size:18px;margin:0;font-weight:800;color:var(--ink);word-break:keep-all;}
+.practice-head .label{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-dim);margin-bottom:8px;}
+.practice.co .practice-head .label{color:var(--blue-strong);}
+.practice.sk .practice-head .label{color:var(--mint-strong);}
+.practice.mx .practice-head .label{color:var(--violet-strong);}
+.practice.am .practice-head .label{color:var(--amber-strong);}
+.practice-head .goal{font-size:13.5px;color:var(--ink-dim);margin:6px 0 0;font-weight:500;word-break:keep-all;}
+.practice{scroll-margin-top:88px;}
+.practice-body{padding:20px 24px 24px;}
+.practice-body>:first-child{margin-top:0;}
+.practice-body>:last-child{margin-bottom:0;}
+.intro p,.doc p,.practice-body p{margin:0 0 14px;font-size:14.5px;word-break:keep-all;}
+.intro h2,.doc h2,.practice-body h2{font-size:21px;margin:28px 0 10px;font-weight:800;}
+.intro h3,.doc h3,.practice-body h3{font-size:18px;margin:24px 0 8px;font-weight:800;}
+.intro h4,.doc h4,.practice-body h4{font-size:16px;margin:20px 0 8px;font-weight:800;}
+.intro ul,.intro ol,.doc ul,.doc ol,.practice-body ul,.practice-body ol{margin:0 0 14px;padding-left:22px;font-size:14.5px;}
+.intro li,.doc li,.practice-body li{margin:4px 0;}
+.wrap hr{border:none;border-top:1px solid var(--border);margin:24px 0;}
+.wrap code{font-size:12.5px;background:var(--surface-2);border:1px solid var(--border);padding:2px 6px;border-radius:6px;color:var(--ink);}
+.wrap pre{margin:0 0 16px;padding:16px;background:var(--surface-2);border:1px solid var(--border);border-radius:16px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;font-size:12.8px;line-height:1.75;}
+.wrap pre code{background:none;border:none;padding:0;font-size:inherit;}
+.flow{list-style:none;margin:6px 0 16px;padding:0;display:flex;flex-direction:column;}
+.flow-step{display:grid;grid-template-columns:28px 1fr;column-gap:14px;position:relative;margin:0;}
+.flow-step::before{content:"";position:absolute;left:13px;top:28px;bottom:-4px;width:2px;background:var(--border);}
+.flow-step:last-child::before{display:none;}
+.flow-num{width:28px;height:28px;border-radius:9px;z-index:1;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:700;background:var(--blue);color:#fff;}
+.practice.sk .flow-num{background:var(--mint);}
+.practice.mx .flow-num{background:var(--violet);}
+.practice.am .flow-num{background:var(--amber);}
+.flow-body{padding-bottom:18px;}
+.flow-step:last-child .flow-body{padding-bottom:0;}
+.flow-text{font-size:14.5px;font-weight:600;color:var(--ink);padding-top:3px;word-break:keep-all;}
+.flow-text p{margin:0 0 6px;font-size:14.5px;}
+.flow-hint{font-size:13px;font-weight:500;color:var(--ink-dim);margin-top:2px;}
+.flow-hint p{font-size:13px;margin:0 0 6px;}
+.flow-hint ul,.flow-hint ol{font-size:13px;margin:0 0 6px;}
+.flow-hint .note{margin:6px 0 8px;}
+.flow-step .prompt-card{margin:12px 0 0;}
+.talk{border-radius:20px;padding:18px 20px 14px;background:var(--surface-2);margin:0 0 16px;border-left:4px solid var(--border);}
+.practice.co .talk{border-left-color:var(--blue);}
+.practice.sk .talk{border-left-color:var(--mint);}
+.practice.mx .talk{border-left-color:var(--violet);}
+.practice.am .talk{border-left-color:var(--amber);}
+.talk-label{display:block;font-size:11px;font-weight:800;color:var(--ink-dim);margin-bottom:10px;}
+.talk ul{margin:0;padding-left:18px;}
+.talk li{font-size:13.5px;font-weight:500;margin-bottom:6px;}
+.env-label{display:flex;align-items:center;gap:8px;margin:18px 0 10px;padding:9px 16px;border-radius:12px;font-size:13px;font-weight:800;background:var(--surface-2);color:var(--ink);}
+.env-label::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink-dim);}
+.practice.co .env-label{background:var(--blue-soft);color:var(--blue-strong);}
+.practice.co .env-label::before{background:var(--blue);}
+.practice.sk .env-label{background:var(--mint-soft);color:var(--mint-strong);}
+.practice.sk .env-label::before{background:var(--mint);}
+.practice.mx .env-label{background:var(--violet-soft);color:var(--violet-strong);}
+.practice.mx .env-label::before{background:var(--violet);}
+.practice.am .env-label{background:var(--amber-soft);color:var(--amber-strong);}
+.practice.am .env-label::before{background:var(--amber);}
+.file-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.file-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink-dim);background:var(--surface-2);padding:5px 12px 5px 10px;border-radius:8px;border:1px solid var(--border);}
+.file-chip .pin{font-size:11px;}
+.prep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:0 0 14px;}
+.prep-item{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;font-weight:500;padding:12px 14px;background:var(--surface-2);border-radius:14px;}
+.prep-item .box{flex:none;width:18px;height:18px;margin-top:1px;border-radius:6px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--border);}
+.topbar{position:sticky;top:68px;z-index:5;margin:0 -20px;padding:10px 20px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);}
+.topbar-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;}
+.pill{font-family:inherit;font-size:12.5px;font-weight:700;color:var(--ink-dim);padding:7px 14px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow-sm);border:none;cursor:pointer;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;flex:none;transition:color .15s,background .15s;}
+.pill:hover{color:var(--blue);background:var(--blue-soft);}
+.pill.active{color:var(--blue-strong);background:var(--blue-soft);}
+.pill:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+.flow-text ul,.flow-text ol{font-weight:500;}
+.prompt-card{margin:12px 0 16px;border-radius:16px;overflow:hidden;border:1px solid var(--border);background:var(--surface-2);}
+.prompt-bar{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;}
+.prompt-bar .step-name{font-size:12px;font-weight:700;color:var(--ink-dim);}
+.copy-btn{font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;border:none;background:var(--surface);color:var(--blue-strong);padding:6px 14px;border-radius:999px;box-shadow:var(--shadow-sm);display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s,transform .1s;}
+.practice.sk .copy-btn{color:var(--mint-strong);}
+.practice.mx .copy-btn{color:var(--violet-strong);}
+.practice.am .copy-btn{color:var(--amber-strong);}
+.copy-btn:hover{background:var(--blue);color:#fff;}
+.practice.sk .copy-btn:hover{background:var(--mint);color:#fff;}
+.practice.mx .copy-btn:hover{background:var(--violet);color:#fff;}
+.practice.am .copy-btn:hover{background:var(--amber);color:#fff;}
+.copy-btn:active{transform:scale(.96);}
+.copy-btn.copied{background:var(--mint);color:#fff;}
+.copy-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+pre.prompt-code{margin:0;padding:16px;background:var(--surface);color:var(--code-ink);font-size:12.8px;line-height:1.75;overflow-x:auto;white-space:pre-wrap;word-break:keep-all;border:none;border-top:1px solid var(--border);border-radius:0;}
+.note{font-size:13.5px;font-weight:500;color:var(--ink);background:var(--surface);box-shadow:var(--shadow-sm);border-radius:16px;padding:16px 20px;margin:0 0 18px;border-left:4px solid var(--mint);}
+.note.warn{border-left-color:var(--amber);background:var(--amber-soft);}
+.note>:last-child{margin-bottom:0;}
+.note p{font-size:13.5px;margin:0 0 8px;}
+.g-muted{color:var(--ink-dim);font-size:.92em;}
+.g-bookmark{margin:0 0 14px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:12px;word-break:break-all;}
+.g-callout{margin:0 0 16px;padding:14px 16px;background:var(--amber-soft);border-radius:12px;}
+pre.g-code{background:var(--surface-2);}
+.g-table,.wrap table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:13px;}
+.wrap th,.wrap td{text-align:left;padding:8px 10px;border-top:1px solid var(--border);vertical-align:top;}
+.wrap th{color:var(--ink-dim);font-weight:700;}
+.wrap details{margin:0 0 14px;padding:10px 14px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;}
+.wrap summary{cursor:pointer;font-weight:700;}
+/* ── 휴대폰 가독성 디자인 (2026-11-05, 시안 2) ──
+   따라 하기 한 스텝 = 카드 한 장, 카드는 한 겹만. 큰 구역(STEP)은 색 머리띠. 글자 위계 28/24/20/17/15.5/14/12.5.
+   위 기본 규칙을 덮어쓴다. 내용(본문 HTML)은 바꾸지 않는다. */
+:root{
+  --ink:#191F28; --ink-dim:#4E5968; --border:#E6E9EE; --bg:#F2F4F6;
+  --lift:0 1px 2px rgba(15,23,32,.05),0 6px 18px rgba(15,23,32,.06);
+}
+.wrap{padding:0 14px 96px;}
+.wrap p,.wrap li,.wrap td,.wrap .note,.wrap .talk,.wrap .flow-text,.wrap .flow-hint,.wrap .lede,.wrap .goal,.wrap .order-sub,.wrap .prep-item{word-break:keep-all;overflow-wrap:break-word;}
+
+/* 구역 색: 원래 쓰던 네 가지 색을 그대로 쓴다 */
+.wrap .practice.co{--ac:var(--blue);--ac-strong:var(--blue-strong);--ac-soft:var(--blue-soft);}
+.wrap .practice.sk{--ac:var(--mint);--ac-strong:var(--mint-strong);--ac-soft:var(--mint-soft);}
+.wrap .practice.mx{--ac:var(--violet);--ac-strong:var(--violet-strong);--ac-soft:var(--violet-soft);}
+.wrap .practice.am{--ac:var(--amber);--ac-strong:var(--amber-strong);--ac-soft:var(--amber-soft);}
+
+/* 머리 */
+.wrap .hero{padding:32px 4px 18px;}
+.wrap h1.title{font-size:26px;line-height:1.38;letter-spacing:-0.02em;}
+.wrap .lede{font-size:16px;line-height:1.75;color:var(--ink-dim);}
+.wrap .chip{font-size:13.5px;}
+
+/* 목차 줄: 바탕을 막아 뒤가 비치지 않게 */
+.wrap .topbar{background:var(--bg);backdrop-filter:none;margin:0 -14px;padding:10px 14px;}
+.wrap .pill{font-size:13.5px;}
+
+/* 진행 순서·준비물: 카드 한 겹, 안쪽 여백만 줄임 */
+.wrap .card{padding:20px 16px 12px;border-radius:20px;box-shadow:var(--lift);margin:12px 0;}
+.wrap .card-head .kicker{display:none;}
+.wrap .card-head h2{font-size:19px;}
+.wrap .order-list li{grid-template-columns:32px minmax(0,1fr) auto;gap:12px;padding:12px 0;align-items:start;cursor:pointer;}
+.wrap .order-list li:first-child{border-top:none;}
+.wrap .order-num{width:32px;height:32px;border-radius:10px;font-family:inherit;font-size:13px;}
+.wrap .order-title{font-size:15.5px;font-weight:700;line-height:1.45;}
+.wrap .order-sub{font-size:13.5px;line-height:1.55;color:var(--ink-dim);}
+.wrap .prep-grid{grid-template-columns:1fr;gap:8px;}
+.wrap .prep-item{font-size:15.5px;line-height:1.55;padding:12px 14px;}
+
+/* 큰 구역: 카드가 아니라 색 머리띠 + 아래로 스텝 카드 */
+.wrap .practice{background:none;box-shadow:none;border-radius:0;overflow:visible;margin:36px 0 0;}
+.wrap .practice-head{background:var(--ac-soft) !important;border-radius:20px;padding:18px 18px 16px;}
+.wrap .practice-head .label{color:var(--ac-strong) !important;font-size:13px;letter-spacing:0;text-transform:none;margin-bottom:6px;}
+.wrap .practice-head h3{font-size:20px;line-height:1.4;}
+.wrap .practice-head .goal{font-size:14.5px;line-height:1.6;color:var(--ink-dim);margin-top:8px;}
+.wrap .practice-body{padding:12px 0 0;}
+.wrap .practice-body>p,.wrap .practice-body>ul,.wrap .practice-body>ol:not(.flow),.wrap .practice-body>h4{padding:0 4px;font-size:15.5px;line-height:1.75;}
+.wrap .practice-body p{font-size:15.5px;line-height:1.75;}
+
+/* 환경 표시 */
+.wrap .env-label{margin:0 0 12px;background:var(--ac-soft) !important;color:var(--ac-strong) !important;font-size:13.5px;}
+.wrap .env-label::before{background:var(--ac) !important;}
+
+/* 따라 하기: 스텝 하나 = 카드 한 장 */
+.wrap .flow,.wrap .practice-body ol.flow{padding-left:0;margin:0 0 12px;gap:12px;}
+.wrap .flow-step{display:block;background:#FFFFFF;border-radius:18px;box-shadow:var(--lift);padding:16px 14px 14px;}
+.wrap .flow-step::before{display:none;}
+.wrap .flow-num{float:left;width:26px;height:26px;margin:1px 10px 0 0;border-radius:50%;background:var(--ac) !important;color:#FFFFFF;font-family:inherit;font-size:13px;font-weight:800;}
+.wrap .flow-body{padding:0;}
+.wrap .flow-text{font-size:16.5px;line-height:1.55;font-weight:700;padding-top:0;min-height:28px;}
+.wrap .flow-text p{font-size:16.5px;}
+.wrap .flow-hint,.wrap .flow-hint p,.wrap .flow-hint ul,.wrap .flow-hint ol{clear:left;font-size:14.5px;line-height:1.7;color:var(--ink-dim);}
+.wrap .flow-hint{margin-top:6px;}
+
+/* 복사 상자: 카드 안에서 한 겹만, 밝게. 복사 버튼은 크고 구역 색으로 */
+.wrap .prompt-card,.wrap .flow-step .prompt-card{clear:left;margin:12px 0 0;border:none;border-radius:12px;background:#F4F6F9;overflow:hidden;}
+.wrap .practice-body>.prompt-card{background:#FFFFFF;box-shadow:var(--lift);}
+.wrap .prompt-bar{padding:8px 8px 8px 14px;}
+.wrap .prompt-bar .step-name{font-size:13px;color:var(--ink-dim);}
+.wrap .copy-btn,.wrap .practice .copy-btn{background:var(--ac,var(--blue));color:#FFFFFF;box-shadow:none;font-size:14px;font-weight:800;padding:8px 18px;}
+.wrap .copy-btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px;}
+.wrap pre.prompt-code{background:transparent;color:var(--ink);border-top:1px solid #E3E7ED;padding:12px 14px 14px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;}
+.wrap code{font-size:13.5px;}
+
+/* 핵심 포인트·메모·주의: 각각 카드 한 장, 색으로 구분 */
+.wrap .talk{background:#FFFFFF;border-left:4px solid var(--ac,var(--blue));border-radius:16px;box-shadow:var(--lift);padding:16px 16px 10px;margin:0 0 12px;}
+.wrap .talk-label{font-size:13.5px;font-weight:800;color:var(--ac-strong,var(--blue-strong));}
+.wrap .talk li{font-size:15.5px;line-height:1.7;font-weight:400;margin-bottom:8px;}
+.wrap .note{background:#FFFFFF;box-shadow:var(--lift);border-radius:16px;border-left:4px solid var(--blue);padding:14px 16px;margin:0 0 12px;font-size:15.5px;line-height:1.7;font-weight:400;}
+.wrap .note p{font-size:15.5px;}
+.wrap .note.warn{background:var(--amber-soft);box-shadow:none;border-left-color:var(--amber);}
+
+/* 표: 카드 한 장, 휴대폰에서는 옆으로 밀어 보기 */
+.wrap .g-table,.wrap .practice-body table{display:block;overflow-x:auto;background:#FFFFFF;border-radius:16px;box-shadow:var(--lift);padding:4px 6px;font-size:14.5px;margin:0 0 12px;}
+.wrap th{font-size:13.5px;color:var(--ink-dim);white-space:nowrap;}
+.wrap td{line-height:1.6;}
+.wrap th:first-child,.wrap td:first-child{white-space:nowrap;font-weight:700;}
+
+/* ── 글자 위계 (크기 비율 약 1.2배씩 + 진하기 3단) ──
+   제목 28 / 구역 24 / 카드 20 / 스텝 17 / 본문 15.5 / 보조 14 / 꼬리표 12.5 */
+:root{--ink-body:#262C36;--ink-sub:#6B7380;}
+.wrap h1.title{font-size:28px;line-height:1.36;font-weight:800;letter-spacing:-0.025em;}
+.wrap .lede{font-size:15.5px;color:var(--ink-sub);}
+.wrap .eyebrow,.wrap .chip{font-size:12.5px;}
+
+.wrap .card-head h2{font-size:20px;line-height:1.4;font-weight:800;letter-spacing:-0.015em;}
+.wrap .order-title{font-size:15.5px;font-weight:700;color:var(--ink);}
+.wrap .order-sub{font-size:13.5px;color:var(--ink-sub);}
+.wrap .order-tag{font-size:12px;}
+
+.wrap .practice{margin-top:48px;}
+.wrap .practice-head .label{font-size:12.5px;font-weight:700;margin-bottom:8px;}
+.wrap .practice-head h3{font-size:24px;line-height:1.35;font-weight:800;letter-spacing:-0.02em;}
+.wrap .practice-head .goal{font-size:14px;color:var(--ink-sub);margin-top:10px;}
+
+.wrap .flow-text,.wrap .flow-text p{font-size:17px;line-height:1.5;font-weight:700;color:var(--ink);letter-spacing:-0.01em;}
+.wrap .flow-hint,.wrap .flow-hint p,.wrap .flow-hint ul,.wrap .flow-hint ol{font-size:14px;line-height:1.65;color:var(--ink-sub);}
+.wrap .flow-hint{margin-top:8px;}
+
+.wrap .practice-body p,.wrap .practice-body>ul,.wrap .practice-body>ol:not(.flow),.wrap .talk li,.wrap .note,.wrap .note p,.wrap .prep-item{font-size:15.5px;font-weight:400;color:var(--ink-body);}
+.wrap .practice-body>h4{font-size:17px;font-weight:800;color:var(--ink);}
+
+.wrap .talk-label,.wrap .prompt-bar .step-name,.wrap .env-label{font-size:12.5px;font-weight:700;}
+.wrap .prompt-bar .step-name{color:var(--ink-sub);}
+.wrap pre.prompt-code{font-size:13.5px;color:var(--ink-body);}
+.wrap th{font-size:12.5px;color:var(--ink-sub);}
+.wrap td{font-size:14.5px;color:var(--ink-body);}
+
+/* ── 왼쪽 색 막대 없애기: 종류는 꼬리표·바탕색으로 구분 ── */
+.wrap .talk,.wrap .practice .talk{border-left:none;padding:16px 16px 10px;}
+.wrap .talk-label{display:inline-block;margin-bottom:12px;padding:4px 10px;border-radius:999px;background:var(--ac-soft,var(--blue-soft));color:var(--ac-strong,var(--blue-strong));}
+.wrap .note{border-left:none;box-shadow:none;background:#FFFFFF;border:1.5px solid #D6E2FF;}
+.wrap .note.warn{border-left:none;background:var(--amber-soft);}
+/* ── 휴대폰 가독성 디자인 여백·비율 (2026-11-05, 시안 3) (8px 리듬, 둥글기 20 › 16 › 10, 크기 비율 정리) ── */
+.wrap{padding:0 16px 96px;}
+.wrap .topbar{margin:0 -16px;padding:10px 16px;}
+.wrap .pill{padding:7px 14px;}
+
+/* 머리: 위 여백을 줄이고 제목-설명-칩 간격을 8의 배수로 */
+.wrap .hero{padding:24px 2px 16px;}
+.wrap .hero .eyebrow{margin-bottom:16px;}
+.wrap .lede{margin-top:12px;line-height:1.7;}
+.wrap .chips{margin-top:16px;}
+
+/* 카드 공통: 안쪽 18, 둥글기 16, 카드 사이 16 */
+.wrap .card{padding:20px 18px 14px;border-radius:16px;margin:16px 0;}
+.wrap .card-head{margin-bottom:8px;}
+.wrap .order-list li{padding:14px 0;gap:14px;}
+.wrap .order-num{width:30px;height:30px;border-radius:9px;}
+.wrap .prep-grid{gap:8px;}
+.wrap .prep-item{padding:12px 14px;border-radius:10px;}
+
+/* 구역: 간격 40, 머리띠 안쪽 넉넉하게 */
+.wrap .practice{margin-top:40px;}
+.wrap .practice-head{padding:20px 20px 18px;border-radius:20px;}
+.wrap .practice-head .label{margin-bottom:6px;}
+.wrap .practice-head .goal{margin-top:8px;}
+.wrap .practice-body{padding:16px 0 0;}
+.wrap .practice-body>p,.wrap .practice-body>ul,.wrap .practice-body>ol:not(.flow),.wrap .practice-body>h4{padding:0 2px;}
+.wrap .practice-body p{line-height:1.7;margin-bottom:12px;}
+
+/* 스텝 카드: 안쪽 18, 둥글기 16, 카드 사이 16 */
+.wrap .flow,.wrap .practice-body ol.flow{gap:16px;margin-bottom:16px;}
+.wrap .flow-step{padding:18px 18px 18px;border-radius:16px;}
+.wrap .flow-num{width:24px;height:24px;margin:1px 10px 0 0;font-size:12.5px;}
+.wrap .flow-text,.wrap .flow-text p{line-height:1.5;}
+.wrap .flow-hint{margin-top:8px;}
+
+/* 카드 안 명령어 상자: 둥글기 10, 위 간격 14, 버튼은 글자에 맞게 */
+.wrap .prompt-card,.wrap .flow-step .prompt-card{margin-top:14px;border-radius:10px;}
+.wrap .prompt-bar{padding:6px 6px 6px 14px;min-height:44px;}
+.wrap .copy-btn,.wrap .practice .copy-btn{font-size:13.5px;padding:7px 16px;}
+.wrap pre.prompt-code{padding:12px 14px 14px;line-height:1.65;}
+
+/* 핵심 포인트·메모·표: 카드 규칙과 같게 */
+.wrap .talk,.wrap .practice .talk{padding:18px 18px 10px;border-radius:16px;margin-bottom:16px;}
+.wrap .talk-label{margin-bottom:10px;}
+.wrap .talk ul{padding-left:18px;}
+.wrap .talk li{line-height:1.65;margin-bottom:6px;}
+.wrap .note{padding:16px 18px;border-radius:16px;margin-bottom:16px;line-height:1.65;}
+.wrap .g-table,.wrap .practice-body table{border-radius:16px;margin-bottom:16px;padding:6px 8px;}
+.wrap .env-label{margin-bottom:16px;}
+
+/* 진행 순서 구분선이 끝에서 휘지 않게 */
+.wrap .order-list li[data-jump]{border-radius:0;}
+.wrap .order-list li[data-jump]:hover{background:none;}
+/* 구역 본문에 바로 놓인 목록은 점(•)이 들어갈 들여쓰기를 남긴다 */
+.wrap .practice-body>ul,.wrap .practice-body>ol:not(.flow){padding:0 2px 0 24px;}
+
+.promo{display:grid;grid-template-columns:minmax(0,385px) minmax(0,1fr);gap:24px;align-items:center;margin:0 0 12px;padding:18px 24px 18px 18px;border-radius:22px;background:linear-gradient(45deg,#feda75 0%,#fa7e1e 25%,#d62976 50%,#962fbf 75%,#4f5bd5 100%);color:#fff;box-shadow:var(--shadow-md);}
+.promo-shot{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 24px 48px -12px rgba(40,10,60,.55);transform:rotate(-1deg);}
+.promo-bar{display:flex;align-items:center;height:25px;padding-left:12px;background:#F2F4F6;border-bottom:1px solid #E5E8EB;}
+.promo-bar::before{content:"";width:9px;height:9px;border-radius:50%;background:#D1D6DB;box-shadow:14px 0 #D1D6DB,28px 0 #D1D6DB;}
+.promo-img{display:block;width:100%;aspect-ratio:740/900;object-fit:cover;object-position:top left;}
+.promo-text{display:flex;flex-direction:column;align-items:flex-start;gap:20px;min-width:0;}
+.promo-title{font-size:clamp(28px,4.6vw,42px);font-weight:900;line-height:1.25;letter-spacing:-.02em;color:#fff;word-break:keep-all;text-shadow:0 2px 6px rgba(0,0,0,.3);}
+.promo .promo-btn{flex:none;font-size:14px;font-weight:800;text-decoration:none;padding:10px 22px;border-radius:999px;background:#fff;color:#c13584;}
+.promo .promo-btn:hover{background:#fff4f9;}
+.promo .promo-btn:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+@media (max-width:720px){.promo{grid-template-columns:1fr;gap:18px;padding:14px 14px 20px;}.promo-shot{transform:none;max-width:300px;}.promo-img{aspect-ratio:300/460;}}</style></head><body><div class="wrap"><section class="hero"><span class="eyebrow"><span class="dot"></span>가이드</span><h1 class="title">AI 자비스</h1><p class="lede">설치 명령어를 외우지 않아도 됩니다. Claude Code에 프롬프트를 붙여넣어 스탠퍼드 OpenJarvis를 설치하고, 목소리·Gmail·캘린더를 연결해 나만의 AI 비서를 만드는 초보자용 실습 가이드입니다.</p><div class="chips"><span class="chip">단계 8개</span><span class="chip">프롬프트 12개</span></div></section><!--g-body-start--><nav class="topbar"><div class="topbar-nav"><button class="pill" data-jump="s1">아이언맨 자비스, 무료로 만드는 방법</button><button class="pill" data-jump="s2">오픈자비스란?</button><button class="pill" data-jump="s3">오픈자비스 설치하기</button><button class="pill" data-jump="s4">자비스에 목소리 연결하기</button><button class="pill" data-jump="s5">자비스에 외부 앱 연결하기</button><button class="pill" data-jump="s6">나만의 AI 비서 활용하기</button><button class="pill" data-jump="s7">자주 발생하는 문제 해결</button><button class="pill" data-jump="s8">공식 참고 링크</button></div></nav><div class="card"><div class="card-head"><span class="kicker">Order</span><h2>진행 순서 한눈에</h2></div><ul class="order-list">
+  <li class="co" data-jump="s1"><span class="order-num">01</span><div><div class="order-title">아이언맨 자비스, 무료로 만드는 방법</div><div class="order-sub">가이드 소개, 비용 안내, 목차</div></div><span class="order-tag co">안내</span></li>
+  <li class="sk" data-jump="s2"><span class="order-num">02</span><div><div class="order-title">오픈자비스란?</div><div class="order-sub">로컬 중심 개인 AI 시스템의 개념과 주요 기능</div></div><span class="order-tag sk">개념</span></li>
+  <li class="mx" data-jump="s3"><span class="order-num">03</span><div><div class="order-title">오픈자비스 설치하기</div><div class="order-sub">Claude 데스크톱 앱, 작업 폴더 연결, 설치와 실행 확인</div></div><span class="order-tag mx">프롬프트 2개</span></li>
+  <li class="am" data-jump="s4"><span class="order-num">04</span><div><div class="order-title">자비스에 목소리 연결하기</div><div class="order-sub">ElevenLabs Voice ID·API Key 준비, 양방향 음성 대화</div></div><span class="order-tag am">프롬프트 4개</span></li>
+  <li class="co" data-jump="s5"><span class="order-num">05</span><div><div class="order-title">자비스에 외부 앱 연결하기</div><div class="order-sub">Gmail, Google Calendar, 대시보드, 추가 앱 연결</div></div><span class="order-tag co">프롬프트 3개</span></li>
+  <li class="sk" data-jump="s6"><span class="order-num">06</span><div><div class="order-title">나만의 AI 비서 활용하기</div><div class="order-sub">아침 브리핑, 즉시 실행 확인, 자동 실행 조건</div></div><span class="order-tag sk">프롬프트 2개</span></li>
+  <li class="mx" data-jump="s7"><span class="order-num">07</span><div><div class="order-title">자주 발생하는 문제 해결</div><div class="order-sub">오류 표, 공통 해결 프롬프트, 최종 체크리스트</div></div><span class="order-tag mx">프롬프트 1개</span></li>
+  <li class="am" data-jump="s8"><span class="order-num">08</span><div><div class="order-title">공식 참고 링크</div><div class="order-sub">공식 문서 링크와 검증 범위</div></div><span class="order-tag am">참고</span></li>
+</ul></div>
+<div class="card"><div class="card-head"><span class="kicker">Prep</span><h2>사전 준비물</h2></div><div class="prep-grid">
+  <div class="prep-item"><span class="box"></span>Claude 데스크톱 앱(macOS 또는 Windows)과 로그인한 계정</div>
+  <div class="prep-item"><span class="box"></span>Claude Code를 쓸 수 있는 유료 플랜</div>
+  <div class="prep-item"><span class="box"></span>문서(Documents) 안의 빈 <code>OpenJarvis</code> 폴더</div>
+  <div class="prep-item"><span class="box"></span>ElevenLabs 계정(무료 사용량 있음)</div>
+  <div class="prep-item"><span class="box"></span>Google 계정(가능하면 테스트 계정)</div>
+</div></div>
+<section id="s1" class="practice co">
+  <div class="practice-head"><span class="label">안내</span><h3>아이언맨 자비스, 무료로 만드는 방법</h3><p class="goal">목표 · 이 가이드로 무엇을 만들고 어떻게 진행하는지 파악하기</p></div>
+  <div class="practice-body">
+    <div class="note"><strong>아이언맨 자비스, 무료로 만드는 방법</strong> — 스탠퍼드 OpenJarvis 설치 및 활용 가이드 · 2026년 11월 기준 · 초보자를 위한 Claude Code 실습형 안내서</div>
+    <div class="talk"><span class="talk-label">핵심 포인트</span><ul>
+      <li>아이언맨의 자비스처럼 내 질문에 답하고, 목소리로 대화하고, 일정과 이메일을 정리해 주는 AI 비서를 만들어 보겠습니다.</li>
+      <li>이번 가이드에서는 <strong>설치 명령어를 일일이 외울 필요가 없습니다.</strong> 각 단계에 있는 <strong>프롬프트를 Claude Code에 붙여넣고</strong>, Claude Code가 한국어로 안내하는 내용을 따라 하면 됩니다. Claude Code가 직접 실행할 수 있는 설치·설정·테스트는 대신 진행하도록 프롬프트를 설계했습니다.</li>
+    </ul></div>
+    <div class="note"><strong>진행 전 안내</strong> OpenJarvis는 무료 오픈소스입니다. 로컬 AI를 이용하면 별도 모델 API 없이도 기본 대화가 가능합니다. ElevenLabs에는 무료 사용량이 있지만, 해당 범위와 사용할 수 있는 목소리에 제한이 있습니다. Claude Code 역시 본인 계정의 이용 조건에 따릅니다. 필요한 경우 해당 단계에서만 안내합니다.</div>
+    <div class="note"><strong>📑 목차</strong>
+      <ol>
+        <li><strong>오픈자비스란?</strong> — 개념과 주요 기능</li>
+        <li><strong>1단계 — 오픈자비스 설치하기</strong> — Claude 데스크톱 앱, 작업 폴더 연결, 설치 및 실행 확인</li>
+        <li><strong>2단계 — 자비스에 목소리 연결하기</strong> — ElevenLabs, Voice ID, API Key, 양방향 음성 대화</li>
+        <li><strong>3단계 — 자비스에 외부 앱 연결하기</strong> — Gmail, Google Calendar, 대시보드, 추가 앱</li>
+        <li><strong>나만의 AI 비서 활용하기</strong> — 아침 브리핑, 업무 정리, 자동 실행</li>
+        <li><strong>자주 발생하는 문제 해결</strong> — 오류 해결 프롬프트와 최종 체크리스트</li>
+      </ol>
+    </div>
+  </div>
+</section><!--g-body-end--></div></body></html>
